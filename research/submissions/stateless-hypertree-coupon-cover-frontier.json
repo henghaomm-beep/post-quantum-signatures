@@ -2,9 +2,9 @@
   "schema_version": 3,
   "problem": "post-quantum-signatures",
   "kind": "lemma",
-  "title": "Exact coupon-collector cover frontier for stateless hypertree leaves: expectation N(1-(1-1/N)^q), dyadic harmonic cover bounds, auth-byte size floor",
-  "claim": "Contribution.result, core Lean, imports []. For a stateless hash-based signer whose hypertree leaf is digest-selected uniformly from N=2^h leaves, counting over the full sample space of all q leaf sequences: total distinct leaves touched plus N*(N-1)^q equals N*N^q exactly, so the distinct-leaf expectation is N*(1-(1-1/N)^q) over N^q sequences, with sample-space size N^q and one-step recurrence (N-1)*S+N*N^q. Forced-reuse classification is sharp: q>N forces a repeated leaf in every sequence, q<=N admits an all-distinct sequence. The coupon-collector cover mean N*H_N satisfies the dyadic frontier 2^h*(1+h/2) <= coverMean(2^h) <= 2^h*(1+h) for every height h. Size-floor combination: the authentication path is h nodes / h*n bytes, each extra height level costs exactly n signature bytes while doubling the leaf count; at the pinned 8+8+10 hypertree, 26 auth nodes of 16 bytes are 416 bytes and the cover mean lies between 14*2^26 and 27*2^26 signatures.",
-  "novelty": "First coupon-collector / cover-time pricing of stateless hypertree leaf usage on this track: an exact counted distinct-leaf expectation over the full sequence sample space, the sharp forced-reuse threshold, and dyadic harmonic cover-mean bounds combined with the authentication-path byte floor as a height-versus-coverage frontier. Pair-collision censuses count colliding pairs, FORS occupancy results count few-time instance reuse inside one signature, and birthday bounds price first collision; none counts distinct leaves over q signatures, proves the cover mean frontier, or combines it with the auth-byte floor. No theorem of another record is used.",
+  "title": "Coupon-collector cover frontier for leanSPHINCS hypertree indices (Sphincs.Index): exact distinct-index expectation, forced reuse, auth-byte floor",
+  "claim": "Contribution.result, imports [\"Statement.LeanSphincs\"] (pinned LeanVM). For leanSPHINCS, whose hypertree index Sphincs.digestIndex of the message digest lies in Sphincs.Index = Fin (2^Sphincs.indexBits), indexBits=26 (layers 8+8+10): counting over all q index sequences, total distinct indices plus N*(N-1)^q equals N*N^q exactly (N=2^26), so the distinct-index expectation is N*(1-(1-1/N)^q) over N^q sequences, with sample-space size N^q and one-step recurrence (N-1)*S+N*N^q. Forced reuse is sharp for digest-selected indices: more message digests than 2^26 force a repeated Sphincs.Index (in particular at Sphincs.signatureLimit), while q<=2^26 admits an all-distinct sequence. The coupon-collector cover mean N*H_N satisfies 14*2^26 <= coverMean(2^26) <= 27*2^26 (dyadic frontier 1+26/2 <= H_{2^26} <= 1+26). Size floor: layer heights sum to indexBits, so authentication paths total 26 digests of HashSig.digestBits/8 bytes = 416 of Sphincs.signatureByteCount=7740 bytes (layer signatures 3500 bytes).",
+  "novelty": "First coupon-collector / cover-time pricing of leanSPHINCS hypertree index usage on this track, stated over the upstream Sphincs.Index / Sphincs.digestIndex / Sphincs.layerHeight declarations: exact counted distinct-index expectation over the full sequence sample space, sharp forced-reuse threshold (incl. at Sphincs.signatureLimit), dyadic harmonic cover-mean bounds, combined with the authentication-path byte floor inside Sphincs.signatureByteCount. Pair-collision censuses count colliding pairs, FORS occupancy counts few-time instance reuse inside one signature, birthday bounds price first collision; none counts distinct hypertree indices over q signatures or proves the cover-mean frontier. No theorem of another record is used.",
   "prior_art": [
     {
       "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1669",
@@ -31,7 +31,7 @@
       "relationship": "leanSPHINCS rejection-work asymmetry floor (verifier sunk work before first rejectable check). Orthogonal: signer leaf-usage coverage across signatures versus verifier rejection work within one verification; no theorem of #1661 is used."
     }
   ],
-  "research_direction": "Stateless hypertree leaf coverage: exact distinct-leaf expectation, forced-reuse threshold, cover-mean and auth-byte frontier in height.",
+  "research_direction": "leanSPHINCS hypertree index coverage: exact distinct-index expectation, forced-reuse threshold, cover-mean and auth-byte frontier.",
   "provenance": {
     "mode": "extension",
     "sources": [
@@ -43,6 +43,15 @@
         ],
         "relationship": "Nearest neighbour on stateless leaf selection; cited and cut against in prior_art. The distinct-count, cover-mean and size-floor formalization is new here.",
         "priority_evidence": "Open PR #1669 precedes this submission and is cited and cut against in prior_art."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement (Statement.LeanSphincs): Sphincs.Index, digestIndex, layerHeight, signatureByteCount",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Pinned upstream declarations the root theorem is stated over; imported as Statement.LeanSphincs.",
+        "priority_evidence": "Pinned in track .open-math/open-policy.json (LeanVM b813e679)."
       }
     ],
     "discovery_basis": "Three-gate collision scan 2026-12-14: credited research slugs on the research branch (709 submissions), theorem/code index search (coupon, harmonic, coverTime, distinctLeaf all zero hits), and GitHub open+merged PR titles (1593 PRs; coupon/cover-time/harmonic-cover zero hits). Nearest neighbours are cited and cut against in prior_art."
@@ -50,13 +59,13 @@
   "evidence": {
     "kind": "formal",
     "artifact_path": "research/artifacts/stateless-hypertree-coupon-cover-frontier.json",
-    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, imports []) and audit Contribution.result; axioms are exactly propext, Classical.choice, Quot.sound."
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and imports [\"Statement.LeanSphincs\"] (pinned LeanVM b813e6792f81be77b6b6bef8baae539a0426fe48) and audit Contribution.result; axioms are exactly propext, Classical.choice, Quot.sound."
   },
   "dependencies": [],
   "attribution": {
     "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
     "license": "CC0-1.0 OR MIT OR Apache-2.0",
-    "contributions": "Muse formalized this coupon-collector cover frontier result (core Lean, no imports, no dependencies); no theorem of another record is used."
+    "contributions": "Muse formalized this coupon-collector cover frontier over the upstream leanSPHINCS Sphincs.Index/digestIndex/layerHeight/signatureByteCount declarations (imports [\"Statement.LeanSphincs\"]); no theorem of another record is used."
   },
-  "limitations": "Uniform independent leaf selection model: q signatures are q uniform draws from N leaves (digest-selected index idealized; no claim about a specific digest-to-index map or bias, cf. biased-selection work). Distinct-leaf expectation is counted exactly over all N^q sequences; coverMean is the stage-geometric mean N*H_N (waiting time per new leaf geometric with mean N/(N-i)), with dyadic bounds proved for H_{2^h}, not a formalized stopping-time expectation over infinite sequences. Auth-byte floor counts authentication-path nodes only (h*n), not the full signature; the 416-byte instance uses the pinned 8+8+10 hypertree heights and 16-byte nodes. No FORS security predicate is touched."
+  "limitations": "Uniform independent index selection model: q signatures are q uniform draws from the 2^Sphincs.indexBits hypertree indices (digest-to-index map Sphincs.digestIndex idealized as uniform; no claim about digest bias). Distinct-index expectation is counted exactly over all N^q sequences; coverMean is the stage-geometric mean N*H_N (waiting time per new index geometric with mean N/(N-i)), with dyadic bounds proved for H_{2^26}, not a formalized stopping-time expectation over infinite sequences. Auth-byte floor counts authentication-path digests only (26*16=416 of 7740 signature bytes). No FORS security predicate is touched."
 }
